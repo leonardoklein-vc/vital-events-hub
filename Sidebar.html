@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+  
+  <style>
+    /* --- ESTILOS GERAIS --- */
+    body { font-size: 0.85rem; padding: 10px; background-color: #f4f6f8; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    
+    /* Navegação */
+    .nav-tabs .nav-link { font-size: 0.75rem; padding: 8px 5px; color: #6c757d; font-weight: 500; }
+    .nav-tabs .nav-link.active { font-weight: bold; color: #0d6efd; background-color: #fff; border-bottom-color: transparent; }
+    .nav-tabs .nav-link i { display: block; font-size: 1.1rem; margin-bottom: 3px; }
+    
+    /* Conteúdo das Seções */
+    .section-content { 
+      background: white; 
+      padding: 10px 12px; /* Reduzido o padding lateral e superior */
+      border: 1px solid #dee2e6; 
+      border-top: none; 
+      border-radius: 0 0 8px 8px; 
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05); 
+      min-height: auto; /* REMOVIDO os 450px fixos */
+      position: relative; 
+    }
+    
+    /* Formulários */
+    .form-label { font-weight: 700; font-size: 0.7rem; margin-bottom: 3px; color: #555; text-transform: uppercase; letter-spacing: 0.5px; }
+    .form-control-sm, .form-select-sm { font-size: 0.8rem; }
+    .btn-custom { width: 100%; margin-top: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px; }
+    .hidden { display: none !important; }
+    
+    /* --- DASHBOARD CARDS --- */
+    .dash-card { border-radius: 8px; padding: 10px; color: white; margin-bottom: 8px; box-shadow: 0 3px 6px rgba(0,0,0,0.1); position: relative; overflow: hidden; }
+    
+    .bg-dark-hcpa { background: linear-gradient(135deg, #343a40, #212529); } /* Total */
+    .bg-samis { background: linear-gradient(135deg, #0d6efd, #0a58ca); }     /* Estoque */
+    .bg-anulada { background: linear-gradient(135deg, #dc3545, #b02a37); }   /* Anuladas */
+    .bg-livre { background: linear-gradient(135deg, #198754, #146c43); }     /* Livres */
+    .bg-usada { background: linear-gradient(135deg, #ffc107, #ff9800); color: #333; } /* Usadas */
+    
+    .dash-num { font-size: 1.6rem; font-weight: 800; line-height: 1.1; margin-top: 2px; }
+    .dash-title { font-size: 0.65rem; text-transform: uppercase; opacity: 0.9; font-weight: 600; }
+    
+    /* Tabela do Dashboard */
+    .table-sectors { font-size: 0.75rem; }
+    .table-sectors td { padding: 6px 8px; vertical-align: middle; }
+    
+    /* ALERTA DE ESTOQUE (Topo do Painel) */
+    .stock-alert { 
+      background-color: #ffebee; border: 1px solid #ffcdd2; color: #b71c1c; 
+      border-radius: 6px; padding: 10px; margin-bottom: 15px; font-size: 0.8rem; 
+      display: flex; align-items: center; animation: pulse 2s infinite;
+      position: relative; 
+    }
+    .btn-close-alert {
+      position: absolute; top: 2px; right: 8px; font-size: 1.2rem; font-weight: bold; color: #b71c1c; cursor: pointer; opacity: 0.6; line-height: 1;
+    }
+    .btn-close-alert:hover { opacity: 1; }
+    .stock-alert i { font-size: 1.4rem; margin-right: 10px; }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.4); } 70% { box-shadow: 0 0 0 6px rgba(220, 53, 69, 0); } 100% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); } }
+
+    /* Botões Flutuantes (Refresh e Ajuda) */
+    .btn-refresh { position: absolute; top: 5px; right: 5px; z-index: 100; padding: 6px; font-size: 1.2rem; color: #6c757d; background: transparent; border: none; border-radius: 50%; cursor: pointer; transition: all 0.2s ease; }
+    .btn-refresh:hover { color: #0d6efd; background-color: #f8f9fa; transform: rotate(180deg); }
+    
+    .btn-help { position: absolute; top: 5px; right: 45px; z-index: 100; padding: 6px; font-size: 1.2rem; color: #6c757d; background: transparent; border: none; border-radius: 50%; cursor: pointer; transition: all 0.2s ease; }
+    .btn-help:hover { color: #198754; background-color: #f8f9fa; transform: scale(1.1); }
+
+    /* --- WIZARD SMS --- */
+    .step-box { border: 1px solid #e9ecef; border-radius: 6px; padding: 12px; margin-bottom: 12px; background: #fff; }
+    .step-header { font-size: 0.8rem; font-weight: 700; color: #0d6efd; border-bottom: 2px solid #f0f2f5; padding-bottom: 8px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .list-scroll { max-height: 180px; overflow-y: auto; border: 1px solid #ced4da; border-radius: 4px; background-color: #fff; }
+    .list-item { padding: 6px 10px; border-bottom: 1px solid #f0f0f0; display: flex; align-items: center; transition: background 0.1s; }
+    .list-item:hover { background-color: #e9ecef; }
+    .list-item:last-child { border-bottom: none; }
+    .list-item label { cursor: pointer; flex-grow: 1; font-size: 0.85rem; margin-left: 8px; user-select: none; }
+    .list-item input { cursor: pointer; transform: scale(1.1); }
+    .upload-area { background-color: #f8f9fa; border: 1px dashed #ced4da; padding: 10px; border-radius: 4px; margin-bottom: 10px; }
+    
+    /* LOADER CLICÁVEL (FIXO) */
+    .loader-container { cursor: pointer; padding: 10px; border-radius: 5px; transition: background 0.3s; }
+    .loader-container:hover { background-color: #f8f9fa; }
+    
+    /* --- TOAST FEEDBACK CORRIGIDO --- */
+    #msg {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 9999; /* Bem alto para ficar sobre modais */
+        min-width: 300px;
+        max-width: 90%;
+        padding: 12px 16px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        border-radius: 8px;
+        font-weight: 500;
+        color: #fff; /* Texto branco padrão */
+        
+        display: none; /* Padrão: OCULTO */
+        align-items: center;
+        justify-content: space-between;
+        
+        opacity: 0;
+        transition: opacity 0.3s ease-in-out;
+        pointer-events: none; /* Não bloqueia cliques quando invisível */
+    }
+
+    /* Classe auxiliar para mostrar */
+    #msg.show {
+        display: flex !important;
+        opacity: 1;
+        pointer-events: auto; /* Habilita cliques */
+        animation: slideUp 0.3s forwards;
+    }
+
+    .toast-close {
+        cursor: pointer;
+        margin-left: 15px;
+        font-size: 1.4rem;
+        line-height: 1;
+        opacity: 0.8;
+        padding: 0 5px;
+        color: inherit;
+        background: transparent;
+        border: none;
+    }
+    .toast-close:hover { opacity: 1; transform: scale(1.1); }
+
+    @keyframes slideUp { 
+        from { bottom: -50px; opacity: 0; } 
+        to { bottom: 20px; opacity: 1; } 
+    }
+
+    /* --- ESTILO DOS LOTES PENDENTES --- */
+    .lote-card {
+      border-left: 5px solid #ffc107; /* Faixa amarela lateral */
+      background: #ffffff;
+      margin-bottom: 8px;
+      padding: 10px;
+      border-radius: 4px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      transition: transform 0.2s;
+    }
+    .lote-card:hover {
+      transform: translateX(3px); /* Efeito visual ao passar o mouse */
+    }
+    .lote-date {
+      font-weight: bold;
+      font-size: 0.85rem;
+      color: #333;
+    }
+    .lote-info {
+      font-size: 0.75rem;
+      color: #666;
+      margin-bottom: 4px;
+    }
+    .btn-lote {
+      font-size: 0.7rem;
+      padding: 4px 8px;
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* --- ESTILO DO HISTÓRICO --- */
+.history-item {
+    background-color: #fff;
+    border: 1px solid #dee2e6;
+    border-left: 4px solid #ccc; /* Cor padrão cinza */
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    transition: background 0.2s;
+}
+.history-item:hover { background-color: #f9f9f9; }
+
+/* Variações de Status */
+.history-item.autorizado { border-left-color: #198754; } /* Verde Sucesso */
+.history-item.negado { border-left-color: #dc3545; }     /* Vermelho Erro */
+
+/* Badges (Etiquetas) */
+.history-badge { 
+    font-size: 0.65rem; 
+    padding: 2px 6px; 
+    border-radius: 4px; 
+    font-weight: 700; 
+    text-transform: uppercase;
+}
+.badge-ok { background-color: #d1e7dd; color: #0f5132; }
+.badge-nok { background-color: #f8d7da; color: #842029; }
+
+</style>
+</head>
+<body>
+
+  <ul class="nav nav-tabs nav-fill" id="myTab" role="tablist">
+    <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#lote"><i class="bi bi-house-door"></i>Início</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#dist"><i class="bi bi-share"></i>Kits</button></li>
+    <li class="nav-item"><button class="nav-link" onclick="carregarDOsPreenchimento()" data-bs-toggle="tab" data-bs-target="#obito"><i class="bi bi-pencil-square"></i>Óbito</button></li>
+    <li class="nav-item"><button class="nav-link" onclick="iniciarWizardSMS()" data-bs-toggle="tab" data-bs-target="#sms"><i class="bi bi-envelope-paper"></i>SMS</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#busca"><i class="bi bi-search"></i>Busca</button></li>
+  </ul>
+
+  <div class="tab-content" id="myTabContent">
+
+    <div class="tab-pane fade show active section-content" id="lote">
+      
+      <button class="btn-help" onclick="google.script.run.showHelp()" title="Ajuda e Treinamento">
+        <i class="bi bi-question-circle"></i>
+      </button>
+
+      <button class="btn-refresh" onclick="carregarDashboard()" title="Atualizar Dados">
+        <i class="bi bi-arrow-clockwise"></i>
+      </button>
+
+      <div id="alertEstoque" class="stock-alert hidden mt-3">
+        <span class="btn-close-alert" onclick="fecharAlerta()" title="Dispensar">&times;</span>
+        <i class="bi bi-exclamation-octagon-fill"></i>
+        <div>
+          <strong>ATENÇÃO: ESTOQUE CRÍTICO!</strong><br>
+          A soma de D.O.s disponíveis (SAMIS + Setores) está abaixo de 20.<br>
+          Solicite reposição imediata à SMS.
+        </div>
+      </div>
+
+      <div class="row g-2 mb-2 mt-4">
+        <div class="col-12">
+          <div class="dash-card bg-dark-hcpa text-center">
+            <div class="dash-title">Total no HCPA</div><div class="dash-num" id="indHcpa">-</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-2 mb-2">
+        <div class="col-6">
+          <div class="dash-card bg-samis text-center">
+            <div class="dash-title">Estoque (SAMIS)</div><div class="dash-num" id="indSamis">-</div>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="dash-card bg-anulada text-center">
+            <div class="dash-title">Anuladas (Setor)</div><div class="dash-num" id="indAnuladas">-</div>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="dash-card bg-livre text-center">
+            <div class="dash-title">Setor: Livres</div><div class="dash-num" id="indLivres">-</div>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="dash-card bg-usada text-center">
+            <div class="dash-title">Setor: Usadas</div><div class="dash-num" id="indUsadas">-</div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="card mb-3 border bg-light">
+        <div class="card-header py-1 px-2 bg-white border-bottom fw-bold text-muted small">
+          <i class="bi bi-table me-1"></i> Detalhe por Unidade
+        </div>
+        <div class="card-body p-0">
+           <table class="table table-sm table-striped mb-0 table-sectors">
+             <thead><tr><th class="ps-2">Setor</th><th class="text-end">Livres</th><th class="text-end pe-2">Usadas</th></tr></thead>
+             <tbody id="tableSectors"><tr><td colspan="3" class="text-center py-2">Carregando...</td></tr></tbody>
+           </table>
+        </div>
+      </div>
+
+      <div class="pt-3 border-top">
+        <h6 class="text-primary small fw-bold mb-2"><i class="bi bi-plus-circle me-1"></i>Entrada de Novo Lote</h6>
+        <form id="formLote">
+          <div class="input-group mb-2">
+            <span class="input-group-text bg-white small">Inicial</span><input type="number" class="form-control" id="loteInicio" required>
+          </div>
+          <div class="input-group">
+            <span class="input-group-text bg-white small">Final&nbsp;&nbsp;</span><input type="number" class="form-control" id="loteFim" required>
+            <button class="btn btn-primary" type="submit">Gerar</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="pt-3 border-top mt-3">
+        <h6 class="text-danger small fw-bold mb-2"><i class="bi bi-x-circle me-1"></i>Anular/Cancelar D.O.</h6>
+        <div class="input-group">
+           <input class="form-control" list="listaDOsEstoque" id="inputAnular" placeholder="Número da D.O.">
+           <datalist id="listaDOsEstoque"></datalist>
+           <button class="btn btn-danger text-white" onclick="confirmarAnulacao()">Confirmar Anulação</button>
+        </div>
+        <div class="form-text text-muted" style="font-size:0.65rem">Busca em todo estoque ativo (não enviadas).</div>
+      </div>
+
+    </div>
+
+    <div class="tab-pane fade section-content" id="dist">
+      <h6 class="text-success border-bottom pb-2 mb-3 fw-bold">
+        <i class="bi bi-box-seam me-2"></i>Entregar Kit ao Setor
+      </h6>
+      <form id="formDist">
+        <div class="row g-2 mb-2">
+           <div class="col-6">
+             <label class="form-label">D.O. Inicial</label>
+             <input type="number" class="form-control" id="distInicio" required placeholder="Ex: 40618...">
+           </div>
+           <div class="col-6">
+             <label class="form-label">Quantidade</label>
+             <select class="form-select" id="distQtd" onchange="toggleQtdOutro()">
+               <option value="1">1 (Individual)</option>
+               <option value="10" selected>10 (Padrão)</option>
+               <option value="15">15 (Grande)</option>
+               <option value="outro">Outro (especificar)</option>
+             </select>
+             <input type="number" class="form-control mt-1 hidden" id="distQtdOutro" placeholder="Digite a qtd" min="1">
+           </div>
+        </div>
+        
+        <div class="mb-2">
+          <label class="form-label">Unidade de Destino</label>
+          <input type="text" class="form-control" id="distUnidade" list="unidadesList" required autocomplete="off">
+          <datalist id="unidadesList">
+            <option value="CTI-7º">
+            <option value="EMERGÊNCIA">
+            <option value="CTI-6º">
+            </datalist>
+        </div>
+        
+        <div class="mb-2">
+          <label class="form-label">Funcionário (Recebeu)</label>
+          <input type="text" class="form-control" id="distFunc" required>
+        </div>
+        
+        <div class="mb-2">
+          <label class="form-label">Data da Entrega</label>
+          <input type="date" class="form-control" id="distData" required>
+        </div>
+        
+        <button type="submit" class="btn btn-success btn-custom text-white shadow-sm">
+          <i class="bi bi-check-lg"></i> Registrar Entrega
+        </button>
+      </form>
+
+      <div class="mt-4 pt-3 border-top">
+        <h6 class="text-secondary small fw-bold mb-2">
+          <i class="bi bi-folder-plus me-1"></i> Montagem de Kits
+        </h6>
+        
+        <div class="card border-0 bg-light">
+          <div class="card-body p-2">
+            <p class="text-muted mb-2" style="font-size: 0.75rem;">Links rápidos para impressão:</p>
+            
+            <div class="d-grid gap-2">
+              <a href="https://intranet.hcpa.edu.br/para-voce/formularios?task=download.send&id=4224&catid=6&m=0" target="_blank" class="btn btn-white border shadow-sm text-start py-2" style="font-size: 0.8rem; background: #fff;">
+                <i class="bi bi-eye-fill text-primary me-2"></i> Info. Doador Córneas
+              </a>
+              
+              <a href="https://drive.google.com/file/d/1UQPySu9KEsWQQm4heVWGIdbIfophB94i/view?usp=sharing" target="_blank" class="btn btn-white border shadow-sm text-start py-2" style="font-size: 0.8rem; background: #fff;">
+                <i class="bi bi-file-earmark-medical-fill text-danger me-2"></i> Protocolo de D.O.
+              </a>
+            </div>
+
+          </div>
+        </div>
+      </div>
+      </div>
+
+    <div class="tab-pane fade section-content" id="obito">
+      <h6 class="text-warning text-dark border-bottom pb-2 mb-3 fw-bold">
+        <i class="bi bi-pen me-2"></i>Preenchimento da D.O.
+      </h6>
+      <form id="formObito">
+        
+        <div class="mb-3">
+          <label class="form-label text-primary">Número da Declaração</label>
+          <div class="input-group">
+            <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+            <input class="form-control fw-bold" list="listaDOsAtivas" id="obitoDO" required placeholder="Digite o número..." autocomplete="off">
+          </div>
+          <datalist id="listaDOsAtivas"></datalist>
+          <div class="form-text" style="font-size:0.65rem">Apenas DOs não enviadas aparecem aqui.</div>
+        </div>
+
+        <div class="mb-2">
+          <label class="form-label">Nome do Falecido</label>
+          <input type="text" class="form-control" id="obitoFalecido" required>
+        </div>
+        <div class="row g-2 mb-2">
+           <div class="col-5">
+             <label class="form-label">Prontuário</label>
+             <input type="text" class="form-control" id="obitoProntuario">
+           </div>
+           <div class="col-7">
+             <label class="form-label">Data do Óbito</label>
+             <input type="date" class="form-control" id="obitoData" required>
+           </div>
+        </div>
+
+        <div class="row g-2 mb-3">
+           <div class="col-8">
+             <label class="form-label">Nome do Médico</label>
+             <input type="text" class="form-control" id="obitoMedico">
+           </div>
+           <div class="col-4">
+             <label class="form-label">CRM</label>
+             <input type="text" class="form-control" id="obitoCRM">
+           </div>
+        </div>
+        
+        <div class="card bg-light border-0 p-2 mb-3">
+           <h6 class="card-title small fw-bold text-muted mb-2">Controle Interno (Quem preencheu)</h6>
+           <div class="row g-2">
+             <div class="col-7">
+               <label class="form-label">Funcionário</label>
+               <input type="text" class="form-control form-control-sm" id="usoFunc" required>
+             </div>
+             <div class="col-5">
+               <label class="form-label">Turno</label>
+               <select class="form-select form-select-sm" id="usoTurno" required>
+                 <option value="">...</option>
+                 <option value="MANHÃ">Manhã</option>
+                 <option value="TARDE">Tarde</option>
+                 <option value="NOITE">Noite</option>
+                 <option value="PLANTÃO">Plantão</option>
+               </select>
+             </div>
+           </div>
+        </div>
+        
+        <div class="form-check mb-2">
+           <input class="form-check-input" type="checkbox" id="checkEmprestimo" onchange="toggleEmprestimo()">
+           <label class="form-check-label fw-bold small text-danger" for="checkEmprestimo">
+             É Empréstimo para outra unidade?
+           </label>
+        </div>
+        <div id="divEmprestimo" class="hidden p-2 bg-warning bg-opacity-10 border border-warning rounded mb-3">
+           <label class="form-label">Unidade Solicitante</label>
+           <input type="text" class="form-control mb-2" id="empUnidade">
+           <label class="form-label">Data do Empréstimo</label>
+           <input type="date" class="form-control" id="empData">
+        </div>
+
+        <button type="submit" class="btn btn-warning btn-custom text-dark shadow-sm">
+          <i class="bi bi-save"></i> Salvar Registro
+        </button>
+      </form>
+    </div>
+
+    <div class="tab-pane fade section-content" id="sms">
+      <h6 class="text-info text-dark border-bottom pb-2 mb-3 fw-bold">
+        <i class="bi bi-send-check me-2"></i>Processo de Envio SMS
+      </h6>
+
+    <div id="containerPendentes" class="mb-4 hidden">
+  <div class="d-flex justify-content-between align-items-center mb-2 border-bottom pb-1">
+    <span class="text-warning text-dark fw-bold small">
+      <i class="bi bi-clock-history me-1"></i>Aguardando Resposta SMS
+    </span>
+    <button class="btn btn-sm btn-link text-decoration-none p-0 text-muted" onclick="carregarLotesPendentes()" title="Atualizar Lista">
+      <i class="bi bi-arrow-clockwise fs-6"></i>
+    </button>
+  </div>
+
+  <div id="listaPendentes" class="bg-light p-2 rounded border" style="max-height: 200px; overflow-y: auto;">
+    </div>
+  
+  <hr class="my-3 text-muted">
+</div>
+
+      <div id="step1" class="step-box">
+        <div class="step-header">
+          <span>1. Selecionar Válidas</span>
+          <span class="badge bg-secondary" id="countValid">0</span>
+        </div>
+        
+        <div class="input-group input-group-sm mb-2">
+           <span class="input-group-text bg-white"><i class="bi bi-funnel"></i></span>
+           <input type="text" class="form-control" id="filterValid" onkeyup="filterList('listValid', this.value)" placeholder="Filtrar número...">
+           <button class="btn btn-outline-secondary" type="button" onclick="toggleAll('listValid')">Todas</button>
+        </div>
+        
+        <div class="list-scroll" id="listValid">
+          <div class="text-center p-3 text-muted small">Carregando lista...</div>
+        </div>
+        
+        <div class="text-end mt-3">
+           <button class="btn btn-primary btn-sm px-4 fw-bold" onclick="goToStep2()">
+             Próximo <i class="bi bi-arrow-right ms-1"></i>
+           </button>
+        </div>
+      </div>
+
+      <div id="step2" class="step-box hidden">
+        <div class="step-header">
+          <span>2. Incluir Anuladas</span>
+          <span class="badge bg-danger" id="countAnuladas">0</span>
+        </div>
+        
+        <div class="alert alert-light border p-2 small mb-2 text-muted">
+          <i class="bi bi-info-circle me-1"></i> Selecione as DOs anuladas para incluir no relatório e envio.
+        </div>
+        
+        <div class="list-scroll" id="listAnuladas">
+          <div class="text-center p-3 text-muted small">Carregando anuladas...</div>
+        </div>
+        
+        <div class="d-flex justify-content-between mt-3">
+           <button class="btn btn-outline-secondary btn-sm" onclick="showStep(1)">
+             <i class="bi bi-arrow-left me-1"></i> Voltar
+           </button>
+           <button class="btn btn-primary btn-sm px-3 fw-bold" onclick="gerarRelatorio()">
+             Gerar Relatório <i class="bi bi-file-earmark-pdf ms-1"></i>
+           </button>
+        </div>
+      </div>
+
+      <div id="step3" class="step-box hidden">
+        <div class="step-header">
+          <span>3. Conferência e Envio</span>
+        </div>
+        
+        <div class="alert alert-success py-2 px-2 mb-3 d-flex align-items-center" style="font-size:0.85rem">
+           <i class="bi bi-file-earmark-pdf-fill fs-4 me-2"></i>
+           <div>
+             <strong>Relatório gerado com sucesso!</strong><br>
+             <a href="#" id="linkPdf" target="_blank" class="fw-bold text-success text-decoration-underline">Clique aqui para visualizar e baixar</a>
+           </div>
+        </div>
+
+        <div class="upload-area">
+           <label class="form-label mb-1">Anexar Digitalizações (Anuladas)</label>
+           <input type="file" class="form-control form-control-sm" id="fileUpload" multiple accept=".pdf,.jpg,.jpeg,.png">
+           <div class="form-text" style="font-size:0.7rem">Selecione um ou mais arquivos.</div>
+        </div>
+
+        <div class="mb-2">
+           <label class="form-label">Para:</label>
+           <input type="text" class="form-control form-control-sm" id="emailTo" value="eventosvitais@portoalegre.rs.gov.br, L-obitos-samis@hcpa.edu.br, mhuf@hcpa.edu.br">
+        </div>
+        <div class="mb-2">
+           <label class="form-label">Corpo do E-mail:</label>
+           <textarea class="form-control form-control-sm" id="emailBody" rows="5"></textarea>
+        </div>
+
+        <button class="btn btn-info btn-custom text-white fw-bold shadow-sm mb-2" onclick="finalizarEnvio()">
+           <i class="bi bi-send-fill me-2"></i> Enviar E-mail
+        </button>
+        
+        <button class="btn btn-outline-secondary btn-sm w-100" onclick="showStep(2)">
+           Cancelar e Voltar
+        </button>
+      </div>
+
+      <div class="mt-4 pt-3 border-top">
+  <h6 class="text-secondary small fw-bold mb-2">
+    <i class="bi bi-clock-history me-1"></i> Histórico de Envios
+  </h6>
+  
+  <div class="card border-0 bg-light">
+    <div class="card-body p-2">
+      <div id="listaHistorico" style="max-height: 200px; overflow-y: auto; padding-right: 5px;">
+        <div class="text-center text-muted small py-2">
+           <div class="spinner-border spinner-border-sm" role="status"></div> Carregando histórico...
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    </div>
+
+
+
+    <div class="tab-pane fade section-content" id="busca">
+      <h6 class="text-secondary border-bottom pb-2 mb-3 fw-bold">
+        <i class="bi bi-search me-2"></i>Consulta Geral
+      </h6>
+      <div class="input-group mb-3">
+        <input type="text" class="form-control" id="termoBusca" placeholder="Nome, DO, Médico...">
+        <button class="btn btn-secondary" onclick="realizarBusca()"><i class="bi bi-search"></i></button>
+      </div>
+      <div id="resultadoBusca" class="list-scroll" style="max-height:350px">
+        <p class="text-center text-muted mt-3 small">Digite algo para pesquisar.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="modal fade" id="modalConfirmAnular" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content">
+        <div class="modal-header bg-danger text-white py-2">
+          <h6 class="modal-title">Confirmar Anulação</h6>
+        </div>
+        <div class="modal-body text-center">
+          <p class="mb-1">Tem certeza que deseja anular a guia:</p>
+          <h4 id="lblDoAnular" class="fw-bold text-danger"></h4>
+          <p class="small text-muted mb-0">Esta ação escreverá "ANULADA" no registro.</p>
+        </div>
+        <div class="modal-footer p-1">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="executarAnulacao()">Sim, Anular</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="msg" class="alert shadow-sm" style="display:none;"></div>
+  
+  <div id="loader" class="text-center mt-4 hidden loader-container" onclick="loading(false)" title="Clique para fechar se travar">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Carregando...</span>
+    </div>
+    <div class="small text-muted mt-2">Processando solicitação...</div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // --- 1. Inicialização ---
+    const dataAtual = new Date();
+    const ano = dataAtual.getFullYear();
+    const mes = String(dataAtual.getMonth() + 1).padStart(2, '0');
+    const dia = String(dataAtual.getDate()).padStart(2, '0');
+    const hoje = `${ano}-${mes}-${dia}`;
+    
+    // Define data de hoje nos campos de data (mantido igual)
+    const dateInputs = ['distData', 'obitoData', 'empData'];
+    dateInputs.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = hoje;
+    });
+    
+    // Variáveis Globais
+    let selectedValid = [];
+    let selectedAnuladas = [];
+    let currentPdfId = null;
+    let modalAnular;
+    let feedbackTimer = null; // CONTROLADOR DO TIMER
+
+    window.onload = () => {
+      // Força loader a começar escondido por segurança
+      loading(false);
+      
+      carregarDashboard();
+      carregarListaAnulacao();
+      modalAnular = new bootstrap.Modal(document.getElementById('modalConfirmAnular'));
+      
+      // Limpa feedback ao mudar de aba
+      document.querySelectorAll('.nav-link').forEach(tab => {
+        tab.addEventListener('click', () => {
+          hideFeedback();
+        });
+      });
+    };
+
+    // Função para dispensar o alerta manualmente
+    function fecharAlerta() {
+      document.getElementById('alertEstoque').classList.add('hidden');
+    }
+
+    // --- 2. Funções Utilitárias UI (COM CORREÇÃO DE TOAST) ---
+    
+    function loading(isLoading) {
+      const loader = document.getElementById('loader');
+      if (isLoading) {
+        loader.style.display = 'block';
+      } else {
+        loader.style.display = 'none';
+      }
+    }
+    
+    function showFeedback(text, type = 'success') {
+      const el = document.getElementById('msg');
+      
+      // 1. Limpa timer anterior imediatamente (para não fechar o novo msg cedo demais)
+      if (feedbackTimer) {
+        clearTimeout(feedbackTimer);
+        feedbackTimer = null;
+      }
+
+      // 2. Define as cores baseadas no tipo
+      el.className = 'show'; // Reseta classes
+      if (type === 'success') {
+        el.style.backgroundColor = '#198754'; // Verde
+        el.style.border = '1px solid #146c43';
+      } else if (type === 'warning') {
+        el.style.backgroundColor = '#ffc107'; // Amarelo
+        el.style.color = '#000'; // Texto preto no amarelo
+        el.style.border = '1px solid #e0a800';
+      } else {
+        el.style.backgroundColor = '#dc3545'; // Vermelho
+        el.style.border = '1px solid #b02a37';
+      }
+
+      // 3. Monta o HTML
+      const icon = type === 'success' ? '<i class="bi bi-check-circle-fill me-2 fs-5"></i>' : 
+                   type === 'warning' ? '<i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>' :
+                   '<i class="bi bi-x-circle-fill me-2 fs-5"></i>';
+      
+      // Importante: O onclick aqui chama explicitamente a função global
+      el.innerHTML = `
+        <div class="d-flex align-items-center">${icon}<span>${text}</span></div>
+        <button class="toast-close" onclick="hideFeedback()" title="Fechar">&times;</button>
+      `;
+
+      // 4. Mostra o elemento
+      el.style.display = 'flex'; // Garante display flex
+      // Pequeno delay para permitir a transição CSS de opacidade
+      setTimeout(() => { el.classList.add('show'); }, 10);
+
+      // 5. Inicia novo timer para fechar sozinho em 4 segundos
+      feedbackTimer = setTimeout(() => {
+        hideFeedback();
+      }, 5000);
+    }
+    
+    function hideFeedback() {
+      const el = document.getElementById('msg');
+      
+      // Remove a classe visual
+      el.classList.remove('show');
+      
+      // Limpa o timer para evitar execução fantasma
+      if (feedbackTimer) {
+        clearTimeout(feedbackTimer);
+        feedbackTimer = null;
+      }
+
+      // Aguarda a animação de fade-out (300ms) antes de dar display:none
+      setTimeout(() => {
+        // Só esconde se a classe 'show' não tiver sido adicionada novamente (cliques rápidos)
+        if (!el.classList.contains('show')) {
+            el.style.display = 'none';
+        }
+      }, 300);
+    }
+
+    // --- CORREÇÃO PARA FECHAR AO TROCAR DE ABA ---
+    
+    // Adicione isso dentro do window.onload ou logo após as definições acima
+    document.addEventListener("DOMContentLoaded", function() {
+        // Seleciona todos os botões de navegação
+        const abas = document.querySelectorAll('.nav-link');
+        abas.forEach(aba => {
+            aba.addEventListener('click', () => {
+                hideFeedback(); // Fecha o toast instantaneamente ao trocar de aba
+            });
+        });
+    });
+    
+    function showStep(stepNumber) {
+      const steps = ['step1', 'step2', 'step3'];
+      steps.forEach((id, index) => {
+        const el = document.getElementById(id);
+        if (index === (stepNumber - 1)) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+    }
+
+    // --- 3. Anulação de D.O. ---
+    
+    function carregarListaAnulacao() {
+      const datalist = document.getElementById('listaDOsEstoque'); 
+      datalist.innerHTML = '';
+      google.script.run.withSuccessHandler(lista => {
+        lista.forEach(val => {
+          const op = document.createElement('option'); 
+          op.value = val; 
+          datalist.appendChild(op);
+        });
+      }).getDosDisponiveis(); 
+    }
+
+    function confirmarAnulacao() {
+      const val = document.getElementById('inputAnular').value;
+      if(!val) return showFeedback('Digite o número da D.O.', 'warning');
+      document.getElementById('lblDoAnular').innerText = val;
+      modalAnular.show();
+    }
+
+    function executarAnulacao() {
+      const val = document.getElementById('inputAnular').value;
+      modalAnular.hide();
+      loading(true);
+      
+      google.script.run.withSuccessHandler(res => {
+        loading(false);
+        showFeedback(res); // AQUI CHAMA O FEEDBACK TEMPORIZADO
+        document.getElementById('inputAnular').value = '';
+        carregarDashboard(); // Força atualização
+        carregarListaAnulacao(); // Recarrega lista
+      }).withFailureHandler(err => {
+        loading(false);
+        showFeedback('Erro: ' + err.message, 'danger');
+      }).anularGuia(val);
+    }
+
+    // --- 4. Dashboard e Dados ---
+    
+    function carregarDashboard() {
+      google.script.run.withSuccessHandler(data => {
+        const mapIds = {
+          'indHcpa': data.hcpa,
+          'indSamis': data.samis,
+          'indAnuladas': data.anuladas,
+          'indLivres': data.setoresLivres,
+          'indUsadas': data.setoresUsadas
+        };
+        
+        for (const [id, val] of Object.entries(mapIds)) {
+          const el = document.getElementById(id);
+          if (el) el.innerText = val || 0;
+        }
+        
+        const alertBox = document.getElementById('alertEstoque');
+        if (data.alertaEstoque) {
+          alertBox.classList.remove('hidden');
+        } else {
+          alertBox.classList.add('hidden');
+        }
+        
+        const tbody = document.getElementById('tableSectors');
+        tbody.innerHTML = '';
+        
+        if (!data.setores || data.setores.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="3" class="text-center small text-muted py-2">Sem dados nos setores.</td></tr>';
+        } else {
+          data.setores.forEach(s => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td class="ps-2 fw-bold text-secondary">${s.nome}</td>
+              <td class="text-end text-success fw-bold">${s.livres}</td>
+              <td class="text-end text-warning text-dark fw-bold pe-2">${s.usadas}</td>
+            `;
+            tbody.appendChild(tr);
+          });
+        }
+      }).getDashboardData();
+    }
+
+    // --- 5. Lógica do Wizard SMS ---
+    
+    function iniciarWizardSMS() {
+  // Mostra o passo 1
+  if(typeof showStep === 'function') showStep(1);
+  
+  // --- CARREGAMENTOS ---
+  // Se você tiver uma função para pendentes, mantenha aqui:
+  if(typeof carregarLotesPendentes === 'function') carregarLotesPendentes(); 
+  
+  // Carrega o histórico (NOVO)
+  carregarHistorico();      
+  // ---------------------
+
+  // Loading da lista principal de DOs
+  loading(true);
+  const listaDiv = document.getElementById('listValid');
+  if(listaDiv) listaDiv.innerHTML = '<div class="text-center p-3 text-muted small">Carregando DOs...</div>';
+  
+  google.script.run.withSuccessHandler(function(lista) {
+    if(typeof renderList === 'function') renderList('listValid', lista, 'valid');
+    loading(false);
+  }).getDosParaEnvioSMS();
+}
+function carregarHistorico() {
+  const divHist = document.getElementById('listaHistorico');
+  if(!divHist) return; // Segurança caso o HTML não exista
+  
+  // Chama o backend
+  google.script.run.withSuccessHandler(function(lista) {
+    
+    // Verifica se a lista está vazia
+    if (!lista || lista.length === 0) {
+      divHist.innerHTML = '<div class="text-center text-muted small py-3">Nenhum envio registrado recentemente.</div>';
+      return;
+    }
+    
+    divHist.innerHTML = ''; // Limpa o "Carregando..."
+    
+    lista.forEach(function(item) {
+      // Define estilos baseados no status
+      const isAut = (item.status === 'AUTORIZADO');
+      
+      const classeItem = isAut ? 'autorizado' : 'negado';
+      const classeBadge = isAut ? 'badge-ok' : 'badge-nok';
+      const icone = isAut ? '<i class="bi bi-check-all"></i>' : '<i class="bi bi-x-circle"></i>';
+      const textoStatus = isAut ? 'ENVIADO' : 'CANCELADO';
+      
+      // Cria o elemento HTML
+      const el = document.createElement('div');
+      el.className = 'history-item ' + classeItem; // Concatena classes
+      
+      el.innerHTML = `
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <span class="fw-bold text-dark small">
+            <i class="bi bi-calendar-check me-1"></i>${item.data}
+          </span>
+          <span class="history-badge ${classeBadge}">
+            ${icone} ${textoStatus}
+          </span>
+        </div>
+        <div class="text-muted text-truncate" title="${item.resumo}" style="font-size: 0.75rem;">
+          ${item.resumo}
+        </div>
+      `;
+      divHist.appendChild(el);
+    });
+    
+  }).withFailureHandler(function(e){
+      divHist.innerHTML = '<small class="text-danger">Erro ao carregar histórico.</small>';
+  }).getHistoricoEnvios();
+}
+
+    function renderList(containerId, list, type) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      
+      if (!list || list.length === 0) {
+        container.innerHTML = '<div class="text-center p-3 text-muted small">Nenhuma D.O. encontrada para esta etapa.</div>';
+        return;
+      }
+      
+      list.forEach(doNum => {
+        const div = document.createElement('div');
+        div.className = 'list-item';
+        
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.className = `form-check-input me-2 chk-${type}`;
+        checkbox.value = doNum;
+        checkbox.id = `chk_${type}_${doNum}`;
+        checkbox.onclick = (e) => { e.stopPropagation(); updateCount(type); };
+        
+        const label = document.createElement('label');
+        label.htmlFor = `chk_${type}_${doNum}`;
+        label.innerText = doNum;
+        
+        div.onclick = (e) => {
+          if (e.target !== checkbox && e.target !== label) {
+            checkbox.checked = !checkbox.checked;
+            updateCount(type);
+          }
+        };
+        
+        div.appendChild(checkbox);
+        div.appendChild(label);
+        container.appendChild(div);
+      });
+    }
+
+    function updateCount(type) {
+      const count = document.querySelectorAll(`.chk-${type}:checked`).length;
+      if (type === 'valid') {
+        document.getElementById('countValid').innerText = count;
+      } else if (type === 'anulada') {
+        const badge = document.getElementById('countAnuladas');
+        if(badge) badge.innerText = count;
+      }
+    }
+
+    function filterList(containerId, term) {
+      term = term.toLowerCase();
+      const items = document.querySelectorAll(`#${containerId} .list-item`);
+      items.forEach(item => {
+        const text = item.innerText.toLowerCase();
+        item.style.display = text.includes(term) ? 'flex' : 'none';
+      });
+    }
+
+    function toggleAll(containerId) {
+      const checkboxes = document.querySelectorAll(`#${containerId} input[type="checkbox"]`);
+      if (checkboxes.length === 0) return;
+      
+      let firstVisible = null;
+      for(let i=0; i<checkboxes.length; i++) {
+          if(checkboxes[i].closest('.list-item').style.display !== 'none') {
+              firstVisible = checkboxes[i];
+              break;
+          }
+      }
+      
+      if(!firstVisible) return;
+      const targetState = !firstVisible.checked;
+      
+      checkboxes.forEach(chk => {
+        if (chk.closest('.list-item').style.display !== 'none') {
+          chk.checked = targetState;
+        }
+      });
+      
+      updateCount(containerId === 'listValid' ? 'valid' : 'anulada');
+    }
+
+    function goToStep2() {
+      selectedValid = Array.from(document.querySelectorAll('.chk-valid:checked')).map(el => el.value);
+      if (selectedValid.length === 0) {
+        showFeedback('Por favor, selecione ao menos uma D.O. válida para prosseguir.', 'warning');
+        return;
+      }
+      showStep(2);
+      loading(true);
+      document.getElementById('listAnuladas').innerHTML = '<div class="text-center p-3 text-muted small">Carregando anuladas...</div>';
+      
+      google.script.run.withSuccessHandler(lista => {
+        renderList('listAnuladas', lista, 'anulada');
+        loading(false);
+      }).getAnuladasParaEnvio();
+    }
+
+    function gerarRelatorio() {
+      selectedAnuladas = Array.from(document.querySelectorAll('.chk-anulada:checked')).map(el => el.value);
+      loading(true);
+      
+      google.script.run.withSuccessHandler(res => {
+        currentPdfId = res.id;
+        const linkEl = document.getElementById('linkPdf');
+        linkEl.href = res.url;
+        
+        const hora = new Date().getHours();
+        let saudacao = 'Bom dia';
+        if (hora >= 12 && hora < 18) saudacao = 'Boa tarde';
+        if (hora >= 18) saudacao = 'Boa noite';
+        
+        const corpoEmail = `${saudacao}!\n\nSolicitamos Declarações de Óbitos para o Hospital de Clínicas de Porto Alegre.\n\nSeguem em anexo planilhas com as Declarações utilizadas (${selectedValid.length}) e as rasuradas (${selectedAnuladas.length}).\n\nAtt,\nSetor de Óbitos - SAMIS/HCPA`;
+        
+        document.getElementById('emailBody').value = corpoEmail;
+        loading(false);
+        showStep(3);
+        
+      }).withFailureHandler(err => {
+        loading(false);
+        showFeedback("Erro ao gerar relatório: " + err.message, 'danger');
+      }).gerarRelatorioPDF(selectedValid, selectedAnuladas);
+    }
+
+    async function finalizarEnvio() {
+      const btn = document.querySelector('#step3 .btn-info');
+      const originalText = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Enviando...';
+      
+      try {
+        const fileInput = document.getElementById('fileUpload');
+        const uploads = [];
+        
+        if (fileInput.files.length > 0) {
+          for (let i = 0; i < fileInput.files.length; i++) {
+            const file = fileInput.files[i];
+            const base64 = await toBase64(file);
+            const cleanBase64 = base64.split(',')[1];
+            uploads.push({ name: file.name, mimeType: file.type, base64: cleanBase64 });
+          }
+        }
+        
+        const formData = {
+          to: document.getElementById('emailTo').value,
+          subject: "Solicitação de Declarações de Óbito",
+          body: document.getElementById('emailBody').value
+        };
+        
+        const todasDos = [...selectedValid, ...selectedAnuladas];
+        
+        google.script.run.withSuccessHandler(res => {
+          showFeedback(res, 'success');
+          btn.disabled = false;
+          btn.innerHTML = originalText;
+          document.getElementById('fileUpload').value = ''; 
+          showStep(1);
+          iniciarWizardSMS();
+          carregarDashboard();
+        }).withFailureHandler(err => {
+          showFeedback("Erro no envio: " + err.message, 'danger');
+          btn.disabled = false;
+          btn.innerHTML = originalText;
+        }).enviarEmailEAtualizar(formData, todasDos, currentPdfId, uploads);
+        
+      } catch (error) {
+        showFeedback("Erro ao processar arquivos: " + error.message, 'danger');
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+      }
+    }
+    
+    const toBase64 = file => new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = error => reject(error);
+    });
+
+    // --- 6. Outros Formulários ---
+    
+    document.getElementById('formLote').addEventListener('submit', e => {
+      e.preventDefault(); loading(true);
+      google.script.run.withSuccessHandler(r => { 
+        loading(false); showFeedback(r); carregarDashboard(); 
+        document.getElementById('formLote').reset();
+      }).withFailureHandler(err => {
+        loading(false); showFeedback(err.message, 'danger');
+      }).cadastrarLote(
+        document.getElementById('loteInicio').value, 
+        document.getElementById('loteFim').value
+      );
+    });
+    
+    document.getElementById('formDist').addEventListener('submit', e => {
+      e.preventDefault(); loading(true);
+      
+      // Valida qual quantidade enviar
+      let qtdFinal = document.getElementById('distQtd').value;
+      if (qtdFinal === 'outro') {
+        qtdFinal = document.getElementById('distQtdOutro').value;
+      }
+
+      google.script.run.withSuccessHandler(r => { 
+        loading(false); showFeedback(r); carregarDashboard();
+        document.getElementById('formDist').reset();
+        // Oculta o campo extra após o envio com sucesso
+        toggleQtdOutro();
+        document.getElementById('distData').value = hoje;
+      }).withFailureHandler(err => {
+        loading(false); showFeedback(err.message, 'danger');
+      }).distribuirKit(
+        document.getElementById('distInicio').value, 
+        qtdFinal, 
+        document.getElementById('distUnidade').value, 
+        document.getElementById('distFunc').value, 
+        document.getElementById('distData').value
+      );
+    });
+    
+    function carregarDOsPreenchimento() {
+       const datalist = document.getElementById('listaDOsAtivas'); 
+       datalist.innerHTML = '';
+       google.script.run.withSuccessHandler(lista => {
+         lista.forEach(val => {
+           const op = document.createElement('option'); 
+           op.value = val; 
+           datalist.appendChild(op);
+         });
+       }).getDosDisponiveis();
+    }
+    
+    document.getElementById('formObito').addEventListener('submit', e => {
+      e.preventDefault(); loading(true);
+      
+      const dados = {
+        doNumero: document.getElementById('obitoDO').value,
+        falecido: document.getElementById('obitoFalecido').value,
+        prontuario: document.getElementById('obitoProntuario').value,
+        dataObito: document.getElementById('obitoData').value,
+        medico: document.getElementById('obitoMedico').value,
+        crm: document.getElementById('obitoCRM').value,
+        funcionario: document.getElementById('usoFunc').value,
+        turno: document.getElementById('usoTurno').value,
+        isEmprestimo: document.getElementById('checkEmprestimo').checked,
+        unidadeEmp: document.getElementById('empUnidade').value,
+        dataEmp: document.getElementById('empData').value
+      };
+      
+      google.script.run.withSuccessHandler(r => { 
+        loading(false); showFeedback(r); 
+        document.getElementById('formObito').reset();
+        document.getElementById('divEmprestimo').classList.add('hidden');
+        carregarDOsPreenchimento(); // Recarrega lista
+        carregarDashboard();
+        // NOVO: Recoloca a data de hoje nos campos após salvar
+        document.getElementById('obitoData').value = hoje;
+        document.getElementById('empData').value = hoje;
+      }).withFailureHandler(err => {
+        loading(false); showFeedback(err.message, 'danger');
+      }).registrarObito(dados);
+    });
+    
+    function toggleEmprestimo() {
+       const isChecked = document.getElementById('checkEmprestimo').checked;
+       const div = document.getElementById('divEmprestimo');
+       if(isChecked) div.classList.remove('hidden');
+       else div.classList.add('hidden');
+    }
+    
+    function realizarBusca() {
+       const termo = document.getElementById('termoBusca').value;
+       const div = document.getElementById('resultadoBusca');
+       div.innerHTML = '<div class="text-center p-3 text-muted small">Buscando...</div>';
+       
+       google.script.run.withSuccessHandler(res => {
+         div.innerHTML = '';
+         if(!res || res.length === 0) {
+           div.innerHTML = '<div class="text-center p-3 text-muted small">Nada encontrado.</div>';
+           return;
+         }
+         
+         let html = '<table class="table table-sm table-bordered" style="font-size:0.75rem"><thead><tr><th>DO</th><th>Envolvido</th><th>Status</th></tr></thead><tbody>';
+         res.forEach(r => {
+             // r[0]=DO, r[1]=SMS, r[7]=DtObito, r[8]=Falecido
+             let statusBadge = '<span class="badge bg-success">Livre</span>';
+             if (r[1]) statusBadge = '<span class="badge bg-secondary">Enviada</span>';
+             else if (r[7]) statusBadge = '<span class="badge bg-warning text-dark">Usada</span>';
+             
+             html += `<tr><td><strong>${r[0]}</strong></td><td>${r[8] || r[5] || '-'}</td><td>${statusBadge}</td></tr>`;
+         });
+         html += '</tbody></table>';
+         div.innerHTML = html;
+       }).buscarDados(termo);
+    }
+
+    // Busca os dados no backend e desenha os cards amarelos
+function carregarLotesPendentes() {
+  const divLista = document.getElementById('listaPendentes');
+  const container = document.getElementById('containerPendentes');
+  
+  divLista.innerHTML = '<div class="text-center small text-muted py-2"><div class="spinner-border spinner-border-sm" role="status"></div> Buscando...</div>';
+  
+  google.script.run.withSuccessHandler(lotes => {
+    if (!lotes || lotes.length === 0) {
+      container.classList.add('hidden'); // Esconde tudo se não tiver pendência
+      return;
+    }
+    
+    container.classList.remove('hidden'); // Mostra a área
+    divLista.innerHTML = '';
+    
+    lotes.forEach(lote => {
+      const card = document.createElement('div');
+      card.className = 'lote-card';
+      
+      // Monta o HTML do Card: Esquerda (Infos) | Direita (Botões)
+      card.innerHTML = `
+        <div class="d-flex justify-content-between align-items-start">
+          <div style="flex: 1;">
+            <div class="lote-date"><i class="bi bi-calendar-event me-1"></i>${lote.data}</div>
+            <div class="lote-info">${lote.resumo}</div>
+            <span class="badge bg-warning text-dark border border-dark border-opacity-25" style="font-size:0.65rem">PENDENTE</span>
+          </div>
+          <div class="d-flex flex-column gap-1 ms-2" style="width: 90px;">
+             <button class="btn btn-success btn-lote text-white shadow-sm" onclick="tratarLote('${lote.id}', 'AUTORIZADO')">
+               <i class="bi bi-check-circle-fill"></i> Aceitar
+             </button>
+             <button class="btn btn-danger btn-lote text-white shadow-sm" onclick="tratarLote('${lote.id}', 'NEGADO')">
+               <i class="bi bi-x-circle-fill"></i> Negar
+             </button>
+          </div>
+        </div>
+      `;
+      divLista.appendChild(card);
+    });
+    
+  }).getLotesPendentes();
+}
+
+// Envia a decisão do usuário para o servidor
+function tratarLote(id, status) {
+  const acao = (status === 'AUTORIZADO') ? 'CONFIRMAR o envio' : 'CANCELAR o envio';
+  
+  if(!confirm('Deseja realmente ' + acao + ' deste lote?')) return;
+  
+  loading(true);
+  
+  google.script.run.withSuccessHandler(function(res) {
+    loading(false);
+    
+    // Feedback visual
+    const tipoAlerta = (status === 'AUTORIZADO') ? 'success' : 'warning';
+    if(typeof showFeedback === 'function') showFeedback(res, tipoAlerta);
+    
+    // ATUALIZAÇÃO GERAL:
+    if(typeof carregarLotesPendentes === 'function') carregarLotesPendentes(); // Atualiza pendentes
+    carregarHistorico();      // Atualiza o histórico imediatamente
+    if(typeof carregarDashboard === 'function') carregarDashboard(); // Atualiza contadores
+    
+    // Se estiver no passo 1, recarrega a lista de DOs disponíveis
+    const step1 = document.getElementById('step1');
+    if(step1 && !step1.classList.contains('hidden') && !step1.classList.contains('d-none')){
+       const listaDiv = document.getElementById('listValid');
+       if(listaDiv) listaDiv.innerHTML = '<div class="text-center p-3 text-muted small">Atualizando...</div>';
+       
+       google.script.run.withSuccessHandler(function(lista) {
+          if(typeof renderList === 'function') renderList('listValid', lista, 'valid');
+       }).getDosParaEnvioSMS();
+    }
+    
+  }).withFailureHandler(function(err) {
+    loading(false);
+    alert("Erro ao processar: " + err.message);
+  }).atualizarStatusLote(id, status);
+}
+
+function toggleQtdOutro() {
+       const select = document.getElementById('distQtd');
+       const inputOutro = document.getElementById('distQtdOutro');
+       if (select.value === 'outro') {
+         inputOutro.classList.remove('hidden');
+         inputOutro.required = true;
+       } else {
+         inputOutro.classList.add('hidden');
+         inputOutro.required = false;
+         inputOutro.value = ''; // Limpa o valor para evitar envios acidentais
+       }
+    }
+
+  </script>
+</body>
+</html>
